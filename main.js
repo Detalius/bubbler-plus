@@ -428,14 +428,18 @@ ipcMain.handle('logo:clear', async () => {
 });
 
 // Renders a standalone HTML document to PDF in an offscreen window. Runs for
-// every sheet and record PDF.
+// every sheet and record PDF, exported or printed. Loaded from a temp file, never
+// a data URL: Chromium refuses URLs over 2 MB, and the embedded font plus a
+// logo on every page pass that by about page five.
 ipcMain.handle('print:pdf', async (_event, { html, landscape }) => {
   const w = new BrowserWindow({
     show: false,
     webPreferences: { offscreen: true, contextIsolation: true, nodeIntegration: false }
   });
+  const tmp = path.join(app.getPath('temp'), `bubbler-pdf-${crypto.randomUUID()}.html`);
   try {
-    await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+    await fs.writeFile(tmp, html, 'utf8');
+    await w.loadFile(tmp);
     // Fonts are embedded as data URIs, but give layout a beat to settle.
     await new Promise(r => setTimeout(r, 250));
     const pdf = await w.webContents.printToPDF({
@@ -448,6 +452,7 @@ ipcMain.handle('print:pdf', async (_event, { html, landscape }) => {
     return new Uint8Array(pdf);
   } finally {
     w.destroy();
+    fs.unlink(tmp).catch(() => {});
   }
 });
 

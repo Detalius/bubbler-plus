@@ -4231,7 +4231,7 @@ function renderSheetPreview() {
 // Built from the same buildPage() as the preview.
 let fontDataUri = null;
 // The shop logo, from the data folder (Settings > Shop logo). The print window
-// loads from a data URL and can't reach files, so it travels as a data URI,
+// loads one standalone document, so the logo travels inside it as a data URI,
 // like the font.
 let logoDataUri = null;
 

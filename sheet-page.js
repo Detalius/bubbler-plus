@@ -241,8 +241,8 @@ export function buildPage(ctx, rows, pageNo, pageCount, { logo = null, toFont = 
   return paper;
 }
 
-// Styles are inlined rather than linked: the print window loads from a data URL
-// and has no access to the app's stylesheet or asset folder.
+// Styles are inlined rather than linked: the print window loads one standalone
+// document from a temp file, away from the app's stylesheet and asset folder.
 export function printCss(fontUri) {
   return `
     ${fontUri ? `@font-face{font-family:'SimpleGeoDim';src:url('${fontUri}') format('truetype');}` : ''}
