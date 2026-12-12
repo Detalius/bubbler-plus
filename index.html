@@ -33,7 +33,7 @@
   .lx-back { position: fixed; inset: 0; z-index: 70; display: flex;
              align-items: center; justify-content: center;
              background: rgba(0,0,0,.55); }
-  .lx { position: relative; width: 460px; max-height: 88vh; overflow-y: auto;
+  .lx { position: relative; width: 580px; max-height: 88vh; overflow-y: auto;
         background: var(--panel); border: 1px solid var(--edge); border-radius: 12px;
         padding: 26px 26px 22px; text-align: center;
         box-shadow: 0 18px 60px rgba(0,0,0,.6); }
@@ -43,7 +43,8 @@
   .lx h1 .plus { color: var(--accent-hi); }
   .lx-tag { color: var(--ink-dim); font-size: 12px; margin: 5px 0 20px; }
 
-  /* Two buttons; Quick Find is the primary, wider as well as accented. */
+  /* Three doors; the Library is the primary, in the middle, wider as well as
+     accented: it's where most people are going. */
   .lx-row { display: flex; gap: 11px; align-items: stretch; }
   .lx-big { flex: 1; display: flex; flex-direction: column; align-items: center;
             justify-content: center; gap: 7px; padding: 17px 12px; border-radius: 9px;
@@ -57,9 +58,8 @@
   .lx-big.go:hover:not(:disabled) { background: var(--accent-hi); }
   .lx-big.go:hover .sub { color: #fff; }
 
-  /* Open is an underlined link, not a button. */
-  .lx-or { margin: 14px 0 0; font-size: 12px; color: var(--ink-dim); }
-  /* Its own class, not .link: button.link carries text-transform: uppercase. */
+  /* An underlined link, not a button (the Library's "open a file directly").
+     Its own class, not .link: button.link carries text-transform: uppercase. */
   button.or-link { background: none; border: 0; padding: 0; color: var(--ink-dim);
                    font-size: 12px; text-decoration: underline; }
   button.or-link:hover:not(:disabled) { background: none; color: var(--ink); }
@@ -212,6 +212,11 @@
   #annoLayer { position: absolute; inset: 0; }
   #empty { color: var(--ink-dim); display: flex; flex-direction: column;
            align-items: center; gap: 14px; margin-top: 90px; }
+  #empty .em-row { display: flex; gap: 10px; }
+  #empty .em-row button { padding: 9px 17px; font-size: 13.5px; border-radius: 7px; }
+  #empty .em-hint { font-size: 12px; }
+  /* A file held over the empty page. */
+  #viewport.drop-over { outline: 2px dashed var(--accent-hi); outline-offset: -10px; }
 
   #pagebar { display: flex; align-items: center; gap: 9px; padding: 7px 12px;
              border-top: 1px solid var(--edge); background: var(--panel); }
@@ -762,22 +767,27 @@
     <h1 id="lxTitle">Bubbler<span class="plus">+</span></h1>
     <p class="lx-tag">Drawing bubbling &amp; inspection packages</p>
 
+    <!-- Three places to go; nothing here opens a dialog or starts a package. -->
     <div class="lx-row">
-      <button class="lx-big" id="lxNew">
+      <button class="lx-big" id="lxPackage">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <path d="M12 5v14M5 12h14"/></svg>
-        <span class="lbl">New</span>
-        <span class="sub">Create a package</span>
+          <circle cx="12" cy="10" r="5.5"/><path d="M12 15.5V20M6 20h12"/></svg>
+        <span class="lbl">Package Editor</span>
+        <span class="sub">Start or edit a package</span>
       </button>
       <button class="lx-big go" id="lxFind">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-        <span class="lbl">Quick Find</span>
-        <span class="sub">Open, fill out, or print a package</span>
+        <span class="lbl">Library</span>
+        <span class="sub">Find, fill out, or print a package</span>
+      </button>
+      <button class="lx-big" id="lxForms">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9h16M4 14h16M10 9v11"/></svg>
+        <span class="lbl">Forms Editor</span>
+        <span class="sub">Design inspection sheets</span>
       </button>
     </div>
-
-    <div class="lx-or">or <button class="or-link" id="lxOpen">open a file directly</button></div>
 
     <div id="recents" hidden>
       <div class="rc-head">
@@ -945,9 +955,13 @@
     </div>
 
     <div id="viewport">
+      <!-- Both buttons and a drop start the same way loadFile() always has. -->
       <div id="empty">
-        No drawing loaded
-        <button id="loadPdf" class="primary">Choose drawing PDF…</button>
+        <div class="em-row">
+          <button id="emOpen">Open package…</button>
+          <button id="emNew" class="primary">New package from PDF…</button>
+        </div>
+        <span class="em-hint">or drop a package or a drawing PDF here</span>
       </div>
       <div id="stack" hidden>
         <canvas id="pdfLayer"></canvas>
