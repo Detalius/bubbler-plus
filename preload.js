@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 // The renderer stays sandboxed: it gets a fixed set of named functions, not
 // ipcRenderer itself.
@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld('api', {
   // Native dialogs live in main: a hidden file input needs user activation,
   // which a native menu click never grants.
   openFile: intent => ipcRenderer.invoke('dialog:open', intent),
+  // A dropped File's path on disk ('' if it has none). File.path is gone from
+  // Electron, and a package needs its path for the lock, Save and recents.
+  pathForFile: file => webUtils?.getPathForFile?.(file) || '',
   saveFile: options => ipcRenderer.invoke('dialog:save', options),
   setTitle: title => ipcRenderer.invoke('window:title', title),
   onCloseRequest: callback => { ipcRenderer.on('app-close-request', () => callback()); },

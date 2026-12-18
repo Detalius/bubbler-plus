@@ -25,7 +25,7 @@ const { PDFDocument, rgb, StandardFonts } = PDFLib;
 // uses them, and a `const` read before its declaration throws.
 const $ = id => document.getElementById(id);
 const fileInput = $('file');
-let modalMode = 'edit';        // 'new' | 'edit'
+let modalMode = 'edit';        // 'fromPdf' | 'edit'
 let docBackup = null;          // restores fields if the modal is cancelled
 
 // ---------------------------------------------------------------------------
@@ -5556,8 +5556,18 @@ window.showLauncher = showLauncher;      // library.js returns here
 
 $('lxClose').onclick = hideLauncher;
 $('launchBack').onclick = e => { if (e.target === $('launchBack')) hideLauncher(); };
-$('lxNew').onclick = async () => { if (await confirmDiscard('New')) openModal('new'); };
-$('lxOpen').onclick = async () => { if (await confirmDiscard('Open')) pickFile('any'); };
+// The Package Editor door goes back to whatever is open, or to the empty
+// Bubbler page, whose buttons are where a package starts. Nothing is opened or
+// started from here, so nothing asks.
+$('lxPackage').onclick = () => {
+  if (hasSession()) return hideLauncher();
+  showApp();
+  showDrawing(false);
+  document.querySelector('.nav[data-page="bubbler"]')?.click();
+};
+// A second process, as Settings' button does; the launcher stays up behind it.
+$('lxForms').onclick = () => window.api?.openFormEditor?.();
+$('lxForms').disabled = !window.api?.openFormEditor;   // a plain browser has no second window
 $('lxFind').onclick = () => {
   $('launchBack').hidden = true;
   $('app').hidden = true;
@@ -6997,9 +7007,11 @@ function showDrawing(on) { $('stack').hidden = !on;   $('empty').hidden = on; }
 function openModal(mode) {
   modalMode = mode;
   docBackup = { ...doc.part };
-  if (mode === 'new' || mode === 'fromPdf') {
-    // 'fromPdf': the drawing is already loaded, with its part cleared by
-    // loadPdfBytes(); Continue keeps it, Cancel leaves the part blank.
+  if (mode === 'fromPdf') {
+    // A package only starts from a drawing: it's already loaded, with its part
+    // cleared by loadPdfBytes(); Continue keeps it, Cancel leaves the part
+    // blank. (A blank New used to ask first, and then the drawing's own load
+    // cleared the answers.)
     doc.part = { number: '', revision: '', name: '', customerName: '',
                  customerPartNumber: '', material: '', finish: '' };
     $('mTitle').textContent = 'New Package';
@@ -7019,42 +7031,12 @@ $('mCancel').onclick = () => {
   doc.part = docBackup;                    // discard edits
   syncDocFields();
   $('modal').hidden = true;
-  if (modalMode === 'new' && !pdfDoc) showLauncher();
 };
 
 $('mOk').onclick = () => {
   $('modal').hidden = true;
-  if (modalMode === 'new') { resetDocument(); showApp(); showDrawing(false); }
-  else markDirty();
-};
-
-// Clears the workspace for a new package, keeping the part details the New
-// modal just collected. Runs when the New modal is confirmed.
-function resetDocument() {
-  clearRecordMode();
-  currentPath = null; currentName = null;
-  // Nothing carries over from what was open: not read-only, not newerSchema,
-  // not its lock.
-  readOnly = false;
-  newerSchema = null;
-  fileStamp = null;
-  window.api?.lockRelease?.();
-  setDimUnit('in');
-  pdfDoc = null; originalBytes = null; viewport = null;
-  docs = []; activeDocId = null;
-  packageTemplates = new Map();
-  sheets = []; activeSheetId = null;
-  inspections = []; activeInspId = null;
-  elements = []; nextNumber = 1; uid = 1; clearSel(); pageIndex = 0;
-  undoStack = []; redoStack = []; updateHistoryButtons();
-  doc.raw = null;
-  doc.package = { id: null, createdUtc: null, createdBy: 'local', author: '', editDate: '',
-                  audit: [] };
-  clearRecovery();                  // starting over abandons any recovered session
-  $('pageLabel').textContent = '— / —';
-  renderDocList();
   markDirty();
-}
+};
 
 $('modal').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.tagName === 'INPUT') $('mOk').click();
@@ -7183,7 +7165,46 @@ async function loadFile(name, buf, filePath = null) {
 }
 
 
-$('loadPdf').onclick = () => pickFile('pdf');
+// The empty Bubbler page. Both ask before replacing unsaved work: the page is
+// empty whenever a package has no drawing, which a package with sheets can be.
+$('emOpen').onclick = async () => { if (await confirmDiscard('Open')) pickFile('insp'); };
+$('emNew').onclick  = async () => { if (await confirmDiscard('New')) pickFile('pdf'); };
+
+// Dropping a file on the empty page does what picking it would: a package
+// opens, a PDF starts a new package (or opens, if it's an exported record).
+// Anywhere else a dropped file is refused, never followed: Chromium's default
+// would navigate the whole window to it.
+const fileDrag = e => [...(e.dataTransfer?.types || [])].includes('Files');
+const dropZoneLive = () => !$('app').hidden && !$('viewport').hidden && !$('empty').hidden
+  && $('modal').hidden;
+document.addEventListener('dragover', e => {
+  if (!fileDrag(e)) return;
+  e.preventDefault();
+  const live = dropZoneLive() && $('viewport').contains(e.target);
+  e.dataTransfer.dropEffect = live ? 'copy' : 'none';
+  $('viewport').classList.toggle('drop-over', live);
+});
+document.addEventListener('dragleave', e => {
+  if (!e.relatedTarget || !$('viewport').contains(e.relatedTarget)) $('viewport').classList.remove('drop-over');
+});
+document.addEventListener('drop', async e => {
+  if (!fileDrag(e)) return;
+  e.preventDefault();
+  $('viewport').classList.remove('drop-over');
+  if (!dropZoneLive() || !$('viewport').contains(e.target)) return;
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  if (!/\.(insp|pdf)$/i.test(file.name)) {
+    return notify('Not a package or drawing', `${file.name} isn't an .insp package or a PDF.`);
+  }
+  const filePath = window.api?.pathForFile?.(file) || '';
+  // With a path, the same door the Library uses: the dirty guard, the stamp and
+  // the lock all come with it.
+  if (filePath) return window.openPackageForEdit(filePath);
+  if (!(await confirmDiscard('Open'))) return;
+  try { await loadFile(file.name, await file.arrayBuffer()); }
+  catch (err) { await notify(`Could not open ${file.name}`, err.message); }
+});
 
 // Left rail page switching. Scoped to [data-page]: Home and the mode swap are
 // .nav too, and a bare '.nav' selector would overwrite their handlers.
@@ -7257,6 +7278,7 @@ async function loadPdfBytes(buf, name) {
   doc.part = { number: '', revision: '', name: '', customerName: '',
                customerPartNumber: '', material: '', finish: '' };
   newerSchema = null;
+  setDimUnit('in');                 // a fresh package's default, as the old blank New set it
   packageTemplates = new Map();
   elements = []; nextNumber = 1; uid = 1; clearSel();
   sheets = []; activeSheetId = null;
@@ -7327,6 +7349,9 @@ $('undo').onclick = undo;
 $('redo').onclick = redo;
 
 $('addDoc').onclick = async () => {
+  // With no package open there's nothing to add to: it starts one, part info
+  // and all, exactly as New package from PDF does.
+  if (!hasSession()) return $('emNew').click();
   if (!window.api?.openFile) { pickFile('pdf'); return; }
   const picked = await window.api.openFile('pdf');
   if (!picked) return;
@@ -7343,7 +7368,7 @@ $('removeDoc').onclick = () => { if (activeDocId) removeDocument(activeDocId); }
 if (window.api?.onMenuAction) {
   window.api.onMenuAction(action => {
     switch (action) {
-      case 'new':     confirmDiscard('New').then(ok => ok && openModal('new')); break;
+      case 'new':     confirmDiscard('New').then(ok => ok && pickFile('pdf')); break;
       case 'open':    confirmDiscard('Open').then(ok => ok && pickFile('any')); break;
       case 'save':    saveInsp().catch(err => notify('Could not save', err.message)); break;
       case 'saveas':  saveInsp({ saveAs: true }).catch(err => notify('Could not save', err.message)); break;

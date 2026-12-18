@@ -17,7 +17,7 @@ Built for small-shop QC: first article reports, in-process checks, final reports
 - **List the dimensions.** One primary callout per balloon, sub-callouts tied to any balloon, separate lists for inches and millimetres, with a GD&T frame builder for feature control frames. Each callout carries its notes, inspection method and gage ID, which print on blank sheets and pre-fill new records.
 - **Author inspection sheets.** Pick the form it prints on: the built-in In-Process, First Article, Multi-Part First Article or Final, in portrait or landscape, or one of your shop's own (see [Your own forms](#your-own-forms)). Pick which dimensions go on which sheet, and override dimensions or recommended inspection method for any individual dimension.
 - **Record an inspection.** Fill out any sheet you've created with actual numbers. Records snapshot the package as it *was*, so any changes (remove bubbles, add bubbles, fix a mistake) won't appear — if a dimension was wrong, you'll see it in any past records.
-- **Find it again.** Packages publish themselves to an index as they are saved, so you can Quick Find a package by part number, part name, customer or file name.
+- **Find it again.** Packages publish themselves to an index as they are saved, so you can find a package in the Library by part number, part name, customer or file name.
 - **Export.** Bubbled drawings as PDF, every drawing in the package in one file; inspection sheets and records as PDF or as Excel workbooks laid out exactly like the printed form (for customers who want Excel); or the dimension list as plain data to Excel.
 
 ## Requirements
@@ -67,7 +67,7 @@ Packages root
 The 'mega folder' is recommended, as moving/deleting/renaming files without opening them again renders their index stale, and they will need to either be opened manually, or you will have to rebuild the index, which could take seconds or minutes depending on your share's speed. Create the Packages root and ONLY keep the one single package folder in there and your rebuilds will take only seconds.
 
 
-**Index folder** — Only configurable when you have a packages root set. This is where the shared search index lives. Every save and open of a package inside the Packages root publishes a small record there, and Quick Find reads those records for fast retrieval. Point every machine at the same index folder and packages root, and everyone searches the same library. Packages saved anywhere else, and everything if you leave this blank, go to the local index in your data folder, on your machine only.
+**Index folder** — Only configurable when you have a packages root set. This is where the shared search index lives. Every save and open of a package inside the Packages root publishes a small record there, and the Library reads those records for fast retrieval. Point every machine at the same index folder and packages root, and everyone searches the same library. Packages saved anywhere else, and everything if you leave this blank, go to the local index in your data folder, on your machine only.
 
 Use **Rebuild index** after setting this up, or any time packages have been moved or deleted outside the app.
 
@@ -75,9 +75,9 @@ Use **Rebuild index** after setting this up, or any time packages have been move
 
 Say you have PN-1234 Rev B to bubble and inspect.
 
-**1. Create it.** From the landing screen > **New**. Fill in the relevant part information.
+**1. Create it.** From the landing screen > **Package Editor** > **New package from PDF…**, and choose your drawing (or just drop the PDF onto the page). Fill in the relevant part information.
 
-**2. Bubble the drawing.** On the **Bubbler** page, choose your drawing pdf, then click the balloon tool ('B' is the shortcut) and click to place a balloon. Drag instead of clicking to start drawing a leader line, then release to make the bubble at the ending location. Keep going — the number advances on its own. Hold shift and click to create a reference balloon with the same number as the last real balloon you placed — this does not advance the number, so place as many references as you need. Ctrl+scroll zooms, middle-drag pans, and the strip along the top sets size and color for the next balloon. Right-drag from any tool to box-select.
+**2. Bubble the drawing.** On the **Bubbler** page, click the balloon tool ('B' is the shortcut) and click to place a balloon. Drag instead of clicking to start drawing a leader line, then release to make the bubble at the ending location. Keep going — the number advances on its own. Hold shift and click to create a reference balloon with the same number as the last real balloon you placed — this does not advance the number, so place as many references as you need. Ctrl+scroll zooms, middle-drag pans, and the strip along the top sets size and color for the next balloon. Right-drag from any tool to box-select.
 
 ![Bubble with lead](docs/images/bubbler-lead.png)
 
@@ -97,7 +97,7 @@ Say you have PN-1234 Rev B to bubble and inspect.
 
 ![Example record pdf](docs/images/record.png)
 
-Later, from any machine on the same index: Launcher > **Quick Find**, choose from the list or search using the bar at the top and use the buttons in the top right to print documents, record a new inspection, or edit the package.
+Later, from any machine on the same index: Launcher > **Library**, choose from the list or search using the bar at the top and use the buttons in the top right to print documents, record a new inspection, or edit the package.
 
 ## Working with other people
 

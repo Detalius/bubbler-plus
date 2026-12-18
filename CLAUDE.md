@@ -17,7 +17,7 @@ code. Both are private and gitignored.
 | `main.js` | Main process: menus, file dialogs, config, the share index and crawl, locks, printing, updates. **CRLF line endings — keep them.** |
 | `preload.js` | The `window.api` bridge. Every IPC channel in main has one entry here. |
 | `renderer.js` | The workspace (~7.2k lines), an ES module. Sections are marked by `// ----` banners; declarations sit at the top of their section. |
-| `library.js` | The Library (Quick Find, previews, printing). Reads packages, never writes them; borrows rendering through `window.BubblerSheets`. |
+| `library.js` | The Library (search, previews, printing). Reads packages, never writes them; borrows rendering through `window.BubblerSheets`. |
 | `sheet-template.js` | Pure template logic: validation, bindings, page arithmetic, pagination, hashing, package template storage. Shared by the renderer, the Library and the tests. |
 | `sheet-page.js` | `buildPage()` and `printCss()`: one printed page of any form, as HTML. Every preview, PDF and print comes from here, and so does the form editor's preview. |
 | `forms.html`, `forms.js` | The form editor, **Bubbler+ Forms**: `Bubbler+.exe --forms` opens this page instead of index.html, so nothing package-shaped (autosave, recovery, locks, updates) runs in it. Its own menu, AppUserModelId and icon (`build/installer.nsh` makes its shortcut). |

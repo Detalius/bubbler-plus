@@ -1615,7 +1615,7 @@ function buildMenu() {
     {
       label: 'File',
       submenu: [
-        { label: 'New…', accelerator: 'CmdOrCtrl+N', click: () => send('new') },
+        { label: 'New from PDF…', accelerator: 'CmdOrCtrl+N', click: () => send('new') },
         { label: 'Open…', accelerator: 'CmdOrCtrl+O', click: () => send('open') },
         { type: 'separator' },
         { label: 'Save', accelerator: 'CmdOrCtrl+S', click: () => send('save') },
